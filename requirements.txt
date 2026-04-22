@@ -1,0 +1,40 @@
+# ============================================================
+#  JARVIS - Dependencias Python (GUI + orquestrador)
+#
+#  XTTS tem requirements separados em tts_xtts/requirements.txt
+#  porque depende de versoes especificas de torch/transformers
+#  que conflitam com dependencias do resto.
+#
+#  Instalacao recomendada:
+#    python3.12 -m venv venv
+#    source venv/bin/activate
+#    pip install -r requirements.txt
+#    pip install -r tts_xtts/requirements.txt
+# ============================================================
+
+# ---- GUI ----
+customtkinter>=5.2.0
+
+# ---- LLM orchestrator ----
+open-interpreter>=0.4.0
+
+# ---- Automacao web (skills que abrem browser) ----
+playwright>=1.40.0
+
+# ---- Audio IO ----
+sounddevice>=0.4.6
+numpy>=1.24.0
+
+# ---- HTTP / networking ----
+requests>=2.31.0
+
+# ---- Atalho global Ctrl+Alt+J ----
+pynput>=1.7.6
+
+# ---- Parsing ----
+beautifulsoup4>=4.12.0
+
+# ---- TOML skills ----
+# Python 3.11+ ja inclui tomllib na stdlib. Mantemos tomli
+# como fallback pra compatibilidade com 3.10 (Colab default).
+tomli>=2.0.1; python_version < "3.11"

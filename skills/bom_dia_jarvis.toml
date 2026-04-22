@@ -1,0 +1,41 @@
+# ============================================================
+#  SKILL: bom_dia_jarvis
+#
+#  Gatilho por voz/texto (qualquer uma dessas frases):
+#    "eai jarvis bom dia"
+#    "e ai jarvis bom dia"
+#    "bom dia jarvis"
+#    "jarvis bom dia"
+#
+#  O que faz:
+#    Responde saudacao personalizada com data, hora,
+#    checagem de rotina e abre conversa do dia.
+#
+#  Tipo: response-only (nao abre browser, nao roda shell).
+#  Seguranca: todas as actions sao read_only -> nao pede confirmacao.
+# ============================================================
+
+[skill]
+name             = "bom_dia_jarvis"
+description      = "Saudacao matinal personalizada com data, hora e check-in de rotina"
+version          = "1.0.0"
+auto_confirm     = true
+requires_confirm = []
+
+# triggers por frase (case-insensitive, match contains)
+[skill.triggers]
+phrases = [
+    "eai jarvis bom dia",
+    "e ai jarvis bom dia",
+    "bom dia jarvis",
+    "jarvis bom dia",
+]
+match_type = "phrase"
+
+[[step]]
+action = "log"
+msg    = "Saudacao matinal disparada."
+
+[[step]]
+action   = "response.speak"
+template = """Eai bom dia! Ja preparou seu cafe? Meditou a palavra de Deus? Hoje e {weekday_pt}, {date_pt}. Sao exatamente {time_pt} da {part_of_day}. O que vamos fazer hoje?"""

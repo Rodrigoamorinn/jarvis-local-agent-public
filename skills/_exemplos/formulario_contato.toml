@@ -1,0 +1,36 @@
+[skill]
+name = "formulario_contato"
+description = "Preenche um formulario de contato generico e mostra preview antes de enviar"
+version = "0.1.0"
+requires_confirm = ["browser.click", "submit"]
+
+[[step]]
+action = "browser.open"
+url = "https://example.com/contato"
+
+[[step]]
+action = "browser.fill"
+selector = "input[name='nome']"
+value = "Example User"
+
+[[step]]
+action = "browser.fill"
+selector = "input[name='email']"
+value = "user@example.com"
+
+[[step]]
+action = "browser.fill"
+selector = "textarea[name='mensagem']"
+value = "Ola, gostaria de mais informacoes sobre o seu servico. Obrigado."
+
+[[step]]
+action = "browser.screenshot"
+path = "~/Jarvis/logs/contato_preview.png"
+
+[[step]]
+action = "confirm"
+prompt = "Conferiu a screenshot? Posso clicar em Enviar?"
+
+[[step]]
+action = "browser.click"
+selector = "button[type='submit']"

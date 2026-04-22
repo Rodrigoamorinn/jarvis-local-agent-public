@@ -1,0 +1,15 @@
+{
+  "id": "task-20260420-120000-example",
+  "title": "Review county deed process",
+  "status": "open",
+  "priority": "medium",
+  "created_at": "2026-04-20T16:49:26.097657+00:00",
+  "updated_at": "2026-04-20T16:49:26.097895+00:00",
+  "tags": [
+    "county",
+    "research"
+  ],
+  "owner": "jarvis",
+  "notes": "",
+  "links": []
+}

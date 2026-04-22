@@ -1,0 +1,27 @@
+[skill]
+name = "navegar_e_ler"
+description = "Abre um site, espera carregar, extrai o titulo da pagina"
+version = "0.1.0"
+# nada sensivel aqui, mas voce pode adicionar acoes se quiser
+requires_confirm = []
+
+[[step]]
+action = "browser.open"
+url = "https://example.com"
+
+[[step]]
+action = "browser.wait_for"
+selector = "h1"
+
+[[step]]
+action = "browser.extract"
+selector = "h1"
+as = "titulo"
+
+[[step]]
+action = "log"
+msg = "Titulo extraido: {titulo}"
+
+[[step]]
+action = "browser.screenshot"
+path = "~/Jarvis/logs/navegar_e_ler.png"

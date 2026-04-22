@@ -1,0 +1,31 @@
+# ============================================================
+#  SKILL: safari_rotina_basica
+#
+#  Open-source safe example routine.
+#  Opens general-purpose public pages only. Customize locally for your own
+#  workflow in an ignored private skill file.
+# ============================================================
+
+[skill]
+name             = "safari_rotina_basica"
+description      = "Abre uma rotina basica com Google e noticias"
+version          = "1.0.0"
+auto_confirm     = true
+requires_confirm = []
+workspace_mode   = "execute"
+
+[[step]]
+action = "log"
+msg    = "Abrindo rotina basica..."
+
+[[step]]
+action = "browser.open"
+url    = "https://www.google.com"
+
+[[step]]
+action = "browser.open"
+url    = "https://news.google.com"
+
+[[step]]
+action   = "response.speak"
+template = "Rotina basica aberta."

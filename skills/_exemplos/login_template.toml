@@ -1,0 +1,48 @@
+[skill]
+name = "login_template"
+description = "Template de login - copie e adapte para o seu site"
+version = "0.1.0"
+# click em submit e shell sao sensiveis por padrao
+requires_confirm = ["browser.click", "submit", "shell"]
+
+# Antes de rodar, guarde suas credenciais no Keychain do Mac:
+#   security add-generic-password -s jarvis-skills -a meu_site_user -w "seu_usuario"
+#   security add-generic-password -s jarvis-skills -a meu_site_senha -w "sua_senha"
+
+[[step]]
+action = "browser.open"
+url = "https://example.com/login"
+
+[[step]]
+action = "browser.wait_for"
+selector = "input[name='username']"
+
+[[step]]
+action = "browser.fill"
+selector = "input[name='username']"
+value_from = "keychain:meu_site_user"
+
+[[step]]
+action = "browser.fill"
+selector = "input[name='password']"
+value_from = "keychain:meu_site_senha"
+
+[[step]]
+action = "confirm"
+prompt = "Revise os campos e confirme para clicar em Entrar."
+
+[[step]]
+action = "browser.click"
+selector = "button[type='submit']"
+
+[[step]]
+action = "browser.wait_for"
+selector = "body"
+
+[[step]]
+action = "browser.screenshot"
+path = "~/Jarvis/logs/login_resultado.png"
+
+[[step]]
+action = "log"
+msg = "Login finalizado. Revise a screenshot."

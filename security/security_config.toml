@@ -1,0 +1,213 @@
+# ============================================================
+#  JARVIS - security_config.toml
+#
+#  Config central da camada de seguranca.
+#  Editada pelo usuario. Lida pelos modulos em security/.
+#
+#  Filosofia:
+#    - deny by default (tudo que nao estiver explicito sera revisado)
+#    - 3 niveis: allow / review / deny
+#    - review = pede confirmacao dupla (GUI + voz)
+#    - deny   = nunca executa, erro no log
+#
+#  Recarregar sem reiniciar GUI:
+#    from security.config import reload
+#    reload()
+# ============================================================
+
+[policy]
+# modo global. 'strict' = tudo que nao for allow_list passa por review.
+# 'permissive' = so bloqueia deny_list. Recomendado: strict.
+mode = "strict"
+
+# quanto tempo (segundos) uma confirmacao verbal fica valida
+# antes de expirar e precisar de nova. Evita "drift" em cenario
+# onde voce confirma e so depois percebe que errou.
+verbal_confirm_ttl_seconds = 8
+
+# se true, qualquer acao classificada como 'destructive' pede
+# DUPLA confirmacao (visual + verbal). False = so visual.
+require_verbal_for_destructive = true
+
+# logging obrigatorio de toda acao que passou por review ou deny.
+audit_log_path = "~/Jarvis/logs/security_audit.jsonl"
+
+
+# ============================================================
+# SHELL - comandos que o open-interpreter ou skills 'shell' tentam rodar
+# ============================================================
+
+[shell]
+# --- bloqueio total (nunca executa) ---
+deny_patterns = [
+    # destruicao massiva
+    "\\brm\\s+-[rRf]+\\s+/",            # rm -rf / ...
+    "\\brm\\s+-[rRf]+\\s+~",            # rm -rf ~/...
+    "\\brm\\s+-[rRf]+\\s+\\$HOME",
+    "\\bdd\\s+.*of=/dev/",              # dd of=/dev/disk (formatar)
+    "\\bmkfs\\.",                       # mkfs.*
+    "\\bdiskutil\\s+(erase|reformat)",
+    ":\\(\\)\\{.*:.*\\}",               # fork bomb classica
+
+    # modificar sistema
+    "\\bsudo\\s+",                      # nunca rodar com sudo
+    "\\bsu\\s+-",
+    "\\bchmod\\s+.*(777|666)\\s+/",     # perms totais em /
+
+    # exfil / net
+    "\\bcurl\\s+.*\\|\\s*(sh|bash|zsh|python)",  # curl | sh
+    "\\bwget\\s+.*\\|\\s*(sh|bash|zsh|python)",
+    "\\bnc\\s+-[el]",                   # netcat listener / shell reverso
+
+    # paths sensiveis (leitura OU escrita de credenciais)
+    "\\s~/\\.ssh",
+    "\\s/etc/passwd",
+    "\\s/etc/shadow",
+    "\\sLibrary/Keychains",
+    "\\s\\.aws/credentials",
+    "\\s\\.env(\\.|\\s|$)",             # .env, .env.local, etc
+    "\\btoken\\.json",
+    "\\bclient_secret",
+    "\\bcredentials\\.json",
+
+    # launch agents / persistencia
+    "Library/LaunchAgents.*\\.plist",
+    "Library/LaunchDaemons",
+
+    # ofuscacao / encoding suspeito
+    "\\bbase64\\s+-[dD]\\s*\\|",        # base64 -d | sh
+    "\\beval\\s*\\(.*base64",
+    "\\bpython.*-c.*exec.*base64",
+]
+
+# --- revisao manual (pede confirmacao dupla) ---
+review_patterns = [
+    "\\bgit\\s+push\\s+(--force|-f)",
+    "\\bgit\\s+reset\\s+--hard",
+    "\\bgit\\s+clean\\s+-[fd]",
+    "\\bnpm\\s+publish",
+    "\\bpip\\s+install\\s+(?!-r\\s+requirements)",  # pip install avulso
+    "\\bbrew\\s+uninstall",
+    "\\brm\\s+-",                       # qualquer rm -
+    "\\bkill\\s+-9",
+    "\\bpkill",
+    "\\bkillall",
+    "\\bmv\\s+.*\\s+/",
+    "\\bopen\\s+-a\\s+Terminal",        # shell interativo novo
+    "\\bosascript",                     # AppleScript (pode fazer qualquer coisa)
+]
+
+# --- allowlist explicita (passa direto) ---
+# usada quando policy.mode = "strict"
+allow_commands = [
+    "ls", "pwd", "echo", "cat", "head", "tail",
+    "grep", "find", "awk", "sed",
+    "date", "whoami", "uname",
+    "git status", "git diff", "git log", "git branch",
+    "python --version", "pip list",
+    "say",                              # TTS nativo macOS
+]
+
+
+# ============================================================
+# DOMAINS - URLs que o Playwright pode abrir
+# ============================================================
+
+[domains]
+# se allow_list estiver vazia, permite tudo que nao esteja em deny_list.
+# preencha pra ser mais restritivo.
+allow_list = [
+    "google.com",
+    "*.google.com",
+    "drive.google.com",
+    "docs.google.com",
+    "calendar.google.com",
+    "linkedin.com",
+    "www.linkedin.com",
+    "github.com",
+    "*.github.com",
+    "anthropic.com",
+    "claude.ai",
+    # auction/research examples - review before automating in your jurisdiction
+    "*.realauction.com",
+    "*.govease.com",
+    "*.bid4assets.com",
+    "*.county-taxes.net",
+]
+
+# bloqueio total - mesmo que voce peca explicitamente
+deny_list = [
+    # bancario / financeiro direto (nunca automatizar)
+    "*.chase.com",
+    "*.bankofamerica.com",
+    "*.wellsfargo.com",
+    "*.citi.com",
+    "*.americanexpress.com",
+    "*.capitalone.com",
+    # corretoras
+    "*.schwab.com",
+    "*.fidelity.com",
+    "*.vanguard.com",
+    "*.robinhood.com",
+    "*.coinbase.com",
+    # pagamentos
+    "*.paypal.com",
+    "*.venmo.com",
+    "*.stripe.com",
+    # adult / phishing-prone
+    # adicione conforme necessario
+]
+
+
+# ============================================================
+# ACTIONS - categoriza cada action type do runner
+# ============================================================
+# read_only  = log, screenshot, extract, wait_for, keychain.get (ja mascarado)
+# write      = set_var, browser.fill, browser.open
+# destructive = browser.click (pode submeter form), shell, submit
+
+[actions.categories]
+"log"               = "read_only"
+"browser.open"      = "write"
+"browser.wait_for"  = "read_only"
+"browser.extract"   = "read_only"
+"browser.screenshot" = "read_only"
+"browser.fill"      = "write"
+"browser.press"     = "write"
+"browser.click"     = "destructive"
+"submit"            = "destructive"
+"shell"             = "destructive"
+"set_var"           = "write"
+"keychain.get"      = "write"
+"confirm"           = "read_only"
+"response.speak"    = "read_only"
+"skill.create"      = "destructive"   # meta-skill cria arquivo novo
+
+
+# ============================================================
+# META-SKILL - permissoes da skill_creator
+# ============================================================
+
+[meta_skill]
+# onde a skill_creator salva skills novas (relativo a HOME)
+output_dir = "Jarvis/skills/learned"
+
+# exige confirmacao dupla antes de salvar skill nova?
+# recomendado true - voce nao quer que prompt injection crie skills sozinho
+require_double_confirm = true
+
+# prefixo para evitar colisao com skills manuais
+learned_prefix = "learned_"
+
+# limites para evitar abuso
+max_triggers_per_skill = 10
+max_action_steps       = 15
+max_skill_size_kb      = 8
+
+
+# ============================================================
+# MODES - modo operacional padrao do Jarvis
+# ============================================================
+
+[modes]
+default_mode = "observe"

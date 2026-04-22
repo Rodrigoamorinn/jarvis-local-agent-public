@@ -1,0 +1,41 @@
+# ============================================================
+#  SKILL: safari_leiloes_midwest
+#
+#  Gatilho por voz/texto:
+#    "procura por leiloes para o proximo mes"
+#    "procura leiloes proximo mes"
+#    "pesquisa leiloes do proximo mes"
+#
+#  O que faz:
+#    Abre 5 abas no Safari, uma por estado, com busca Google:
+#        "tax sales auctions <Estado> <Proximo Mes> <Ano>"
+#
+#  Estados-alvo (todos condados):
+#    Illinois, Indiana, Missouri, Wisconsin, Iowa
+#
+#  Pra editar os estados ou o mes:
+#    vim ~/Jarvis/skills/_helpers/buscar_leiloes_midwest.sh
+#
+#  Pra rodar manualmente com mes especifico:
+#    bash ~/Jarvis/skills/_helpers/buscar_leiloes_midwest.sh "July 2026"
+# ============================================================
+
+[skill]
+name             = "safari_leiloes_midwest"
+description      = "Busca Google de tax sales auctions nos 5 estados do Midwest (IL, IN, MO, WI, IA) pro proximo mes"
+version          = "1.0.0"
+auto_confirm     = true
+requires_confirm = []
+workspace_mode   = "research"
+
+[[step]]
+action = "log"
+msg    = "Montando busca de leiloes do proximo mes (IL, IN, MO, WI, IA)..."
+
+[[step]]
+action = "shell"
+cmd    = "bash \"$HOME/Jarvis/skills/_helpers/buscar_leiloes_midwest.sh\""
+
+[[step]]
+action = "log"
+msg    = "5 abas de pesquisa abertas no Safari."

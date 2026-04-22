@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  LaunchAgent for the optional XTTS voice server.
+
+  Install:
+    cp ~/Jarvis/tts_xtts/com.jarvis.local.tts.plist ~/Library/LaunchAgents/
+    launchctl load ~/Library/LaunchAgents/com.jarvis.local.tts.plist
+
+  Uninstall:
+    launchctl unload ~/Library/LaunchAgents/com.jarvis.local.tts.plist
+    rm ~/Library/LaunchAgents/com.jarvis.local.tts.plist
+-->
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN"
+  "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.jarvis.local.tts</string>
+
+    <key>ProgramArguments</key>
+    <array>
+        <string>/bin/bash</string>
+        <string>-lc</string>
+        <string>exec "$HOME/Jarvis/launchers/Jarvis Voice"</string>
+    </array>
+
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>COQUI_TOS_AGREED</key>
+        <string>1</string>
+        <key>PYTORCH_ENABLE_MPS_FALLBACK</key>
+        <string>1</string>
+    </dict>
+
+    <key>RunAtLoad</key>
+    <true/>
+
+    <key>KeepAlive</key>
+    <dict>
+        <key>SuccessfulExit</key>
+        <false/>
+        <key>Crashed</key>
+        <true/>
+    </dict>
+
+    <key>ThrottleInterval</key>
+    <integer>10</integer>
+
+    <key>StandardOutPath</key>
+    <string>/tmp/jarvis.tts.out.log</string>
+
+    <key>StandardErrorPath</key>
+    <string>/tmp/jarvis.tts.err.log</string>
+</dict>
+</plist>

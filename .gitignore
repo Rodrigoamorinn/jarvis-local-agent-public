@@ -1,0 +1,101 @@
+# ============================================================
+#  JARVIS - .gitignore
+#  Exclui artefatos locais, caches e dados sensiveis do repo.
+# ============================================================
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# ---- Virtual env (2.4 GB - reinstala via scripts) ----
+venv/
+env/
+.venv/
+
+# ---- Modelos pesados (baixa via scripts de install) ----
+# Whisper.cpp binario + modelos (~150 MB) - instalar_whisper.sh recria
+whisper.cpp/
+whisper-models/
+
+# XTTS: modelo eh baixado pela lib coqui-tts no 1o run (~2 GB em ~/.local/share/tts)
+# Mas o codigo do servidor (server.py) SOBE.
+# Amostras de voz sao pessoais e nao devem ir para o GitHub.
+tts_xtts/*.wav
+tts_xtts/*.mp3
+tts_xtts/*.m4a
+
+# ---- Logs e cache (so local) ----
+logs/
+cache/
+*.log
+
+# ---- Backups e estado local do desktop ----
+.backup*/
+orb_position.json
+runtime_mode.txt
+tts_engine.txt
+tts_voice_en.txt
+
+# ---- Dados sensiveis: browser profiles (cookies de login!) ----
+# Contem sessoes, cookies e credenciais de navegacao.
+# Cada maquina gera o proprio perfil no primeiro uso.
+browser-profiles/
+
+# ---- Workspace operacional privado ----
+# Mantem codigo/templates do workspace no repo, mas nao sobe registros reais.
+workspace/research/
+workspace/tasks/
+workspace/counties/
+workspace/reports/
+workspace/.state/
+skills/private/
+
+# ---- Componentes antigos/desativados ----
+nexus/
+install/*nexus*
+install/disabled_launchagents/
+skills/_archived/
+skills/_helpers/*.DISABLED
+
+# ---- Credenciais / secrets ----
+.env
+.env.local
+*.pem
+*.key
+credentials.json
+token.json
+client_secret*.json
+
+# ---- Arquivos do macOS ----
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# ---- Editor / IDE ----
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# ---- LaunchAgent compilado (gera via script) ----
+# O .plist template fica no repo, o instalado em ~/Library/LaunchAgents nao.
+
+# ---- Temp files ----
+/tmp/jarvis_*
+*.tmp
+*.temp
+
+# ---- Build artifacts ----
+build/
+dist/
+*.egg
+
+# ---- Notebook checkpoints ----
+.ipynb_checkpoints/

@@ -1,0 +1,23 @@
+# XTTS v2 (Coqui TTS) - modelo multilingual neural
+# Roda local, usa MPS (GPU Apple Silicon) ou CPU
+#
+# Instalar com:
+#   ~/Jarvis/venv/bin/pip install -r ~/Jarvis/tts_xtts/requirements.txt
+#
+# Nota: coqui-tts puxa torch/torchaudio como dependencia,
+# mas pinamos aqui pra garantir versoes compativeis com M4 (MPS).
+
+# Combo ESTAVEL testado no M4 (macOS). Nao subir as versoes sem testar:
+#
+# - coqui-tts 0.27+ exige transformers >=4.57, mas esta quebrada
+#   internamente (mistura APIs antigas e novas).
+# - coqui-tts 0.24.3 casa perfeito com transformers 4.46.3.
+# - Coqui foi arquivado em 2024, entao nao sai versao nova.
+#
+# Pra instalar:
+#   ~/Jarvis/venv/bin/pip install -r ~/Jarvis/tts_xtts/requirements.txt
+
+coqui-tts==0.24.3
+transformers==4.46.3
+torch>=2.1.0
+torchaudio>=2.1.0

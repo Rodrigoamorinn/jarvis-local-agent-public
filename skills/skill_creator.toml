@@ -1,0 +1,79 @@
+# ============================================================
+#  META-SKILL: skill_creator
+#
+#  Essa e a skill que CRIA outras skills a partir de voz.
+#
+#  Gatilhos (qualquer uma dessas frases dispara):
+#    "aprenda isso ..."
+#    "aprende isso ..."
+#    "anota isso ..."
+#    "anote isso ..."
+#    "salva nos seus skills ..."
+#    "salva isso nos seus skills ..."
+#    "cria uma skill ..."
+#    "crie uma skill ..."
+#    "memoriza isso ..."
+#
+#  Como usar:
+#    1. Voce: "Jarvis, aprenda isso: quando eu disser 'bom dia jarvis',
+#              responda: eai boss, bom dia, ja preparou seu cafe?"
+#
+#    2. Jarvis parseia -> gera TOML -> pede confirmacao DUPLA (GUI+voz)
+#       -> salva em ~/Jarvis/skills/learned/learned_<nome>.toml
+#       -> reload do registry
+#       -> fala: "Skill X criada"
+#
+#  Seguranca:
+#    - action 'skill.create' e categorizada como DESTRUCTIVE no
+#      security_config.toml -> obriga confirmacao dupla.
+#    - Skill gerada vai em subdir 'learned/' isolado.
+#    - Skill gerada so pode ter action 'response.speak' ou
+#      'browser.open' (com dominios validados pela policy).
+#    - Limites de tamanho/triggers no security_config.
+#    - Gatilhos duplicados sao recusados.
+#
+#  Nao permitido pelo criador automatico:
+#    - action 'shell'
+#    - action 'browser.click'
+#    - action 'submit'
+# ============================================================
+
+[skill]
+name             = "skill_creator"
+description      = "Meta-skill: cria novas skills a partir de comando falado"
+version          = "1.0.0"
+auto_confirm     = false
+# skill.create e destructive -> pede confirmacao dupla automaticamente
+requires_confirm = ["skill.create"]
+# Modelo LLM usado no llm_parse (fallback quando regex nao extrai trigger/response).
+# Parse e leve -> modelo local qwen da conta.
+model            = "ollama/qwen2.5:7b"
+
+[skill.triggers]
+match_type = "phrase_prefix"    # casa se frase COMECA com um desses
+phrases = [
+    "aprenda isso",
+    "aprende isso",
+    "anota isso",
+    "anote isso",
+    "salva nos seus skills",
+    "salva isso nos seus skills",
+    "cria uma skill",
+    "crie uma skill",
+    "cria um skill",
+    "memoriza isso",
+]
+
+# Recebe o RESTO da frase (depois do gatilho) em context['comando_usuario'].
+# O skill_loader e responsavel por popular isso antes de chamar.
+
+[[step]]
+action = "log"
+msg    = "skill_creator disparado. Comando: {comando_usuario}"
+
+[[step]]
+action          = "skill.create"
+source_command  = "{comando_usuario}"
+# interactive = true significa que se faltar info (trigger ou resposta),
+# o Jarvis pergunta via voz antes de validar/salvar.
+interactive     = true

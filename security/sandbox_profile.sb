@@ -1,0 +1,78 @@
+;; ============================================================
+;;  JARVIS - sandbox_profile.sb (macOS seatbelt / sandbox-exec)
+;;
+;;  Public template with non-personal paths.
+;;  Before using directly, replace YOUR_USER or generate a user-local copy.
+;; ============================================================
+
+(version 1)
+
+(deny default)
+
+(allow process-fork)
+(allow process-exec)
+(allow signal (target self))
+(allow sysctl-read)
+(allow mach-lookup)
+(allow iokit-open)
+
+(allow network-outbound)
+(deny network-bind)
+(deny network-inbound)
+
+(allow file-read*
+    (subpath "/usr")
+    (subpath "/bin")
+    (subpath "/sbin")
+    (subpath "/System")
+    (subpath "/Library")
+    (subpath "/private/var/folders")
+    (subpath "/private/etc/ssl")
+    (subpath "/opt/homebrew")
+    (subpath "/opt/local")
+    (subpath "/Users/YOUR_USER/Jarvis")
+)
+
+(allow file-write*
+    (subpath "/Users/YOUR_USER/Jarvis/cache")
+    (subpath "/Users/YOUR_USER/Jarvis/logs")
+    (subpath "/Users/YOUR_USER/Jarvis/skills/learned")
+    (subpath "/private/var/folders")
+    (subpath "/private/tmp")
+)
+
+(deny file-read*
+    (subpath "/Users/YOUR_USER/.ssh")
+    (subpath "/Users/YOUR_USER/.aws")
+    (subpath "/Users/YOUR_USER/.gnupg")
+    (subpath "/Users/YOUR_USER/Library/Keychains")
+    (regex #"\.env(\.|$)")
+    (regex #"credentials\.json$")
+    (regex #"client_secret.*\.json$")
+    (regex #"token\.json$")
+    (regex #"\.pem$")
+    (regex #"\.key$")
+    (subpath "/Users/YOUR_USER/Library/Safari")
+    (subpath "/Users/YOUR_USER/Library/Application Support/Google/Chrome")
+    (subpath "/Users/YOUR_USER/Library/Application Support/Firefox")
+    (subpath "/Users/YOUR_USER/Jarvis/browser-profiles")
+    (subpath "/Library/Application Support/com.apple.TCC")
+    (subpath "/Users/YOUR_USER/Library/Application Support/com.apple.TCC")
+)
+
+(deny file-write*
+    (subpath "/Users/YOUR_USER/Library/LaunchAgents")
+    (subpath "/Library/LaunchAgents")
+    (subpath "/Library/LaunchDaemons")
+    (literal "/Users/YOUR_USER/.zshrc")
+    (literal "/Users/YOUR_USER/.zprofile")
+    (literal "/Users/YOUR_USER/.bash_profile")
+    (literal "/Users/YOUR_USER/.bashrc")
+    (subpath "/Users/YOUR_USER/.zsh")
+    (subpath "/etc")
+    (subpath "/usr")
+    (subpath "/System")
+    (subpath "/Users/YOUR_USER/Jarvis/skills_runtime")
+    (subpath "/Users/YOUR_USER/Jarvis/security")
+    (literal "/Users/YOUR_USER/Jarvis/jarvis_gui.py")
+)

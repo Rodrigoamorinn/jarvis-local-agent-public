@@ -1,0 +1,8 @@
+#!/bin/bash
+set -euo pipefail
+
+cd "$HOME/Jarvis"
+export COQUI_TOS_AGREED=1
+export PYTORCH_ENABLE_MPS_FALLBACK=1
+
+exec "$HOME/Jarvis/venv/bin/python" "$HOME/Jarvis/tts_xtts/server.py"
